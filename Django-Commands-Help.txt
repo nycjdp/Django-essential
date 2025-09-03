@@ -1,0 +1,109 @@
+// creating a new django project with the name NAME_OF_PROJECT in current folder . :
+django-admin startproject NAME_OF_PROJECT .
+
+in our case for example :
+django-admin startproject smartnotes .
+
+smartnotes is our main app with all the project settings
+
+// running a server to start the app:
+python manage.py runserver
+
+// Django Project can consist of multiple apps:
+for example the starting app was smartnotes (with all main settings of the project)
+to add other apps use this command:
+
+django-admin startapp NAME_OF_APP
+
+for example:
+django-admin startapp home
+
+then we have to add the new app in the main app settings file:
+under the INSTALLED_APPS variable add the name of the new app:
+like this 'home'
+
+the request, response process in Django:
+
+if someone requests /home paht it'll go to urls.py and takes the corresponding view(method home) and it'll then send the response)
+
+// Django MVT framework (pattern):
+
+Model (database)
+View (kinde of api controller)
+Template (html,css)
+
+// Minimum working page:
+// In each app for creating templates we must create a templates folder (it must be templates with s! :)) and that we make by convention another folder with the name of the app for example home
+// and then in views.py we use the render function (instead of HttpResponse) to send the template with it's data inside it or an empty data to show the html page
+
+// In order for the /admin path to work for authentication and authorization we have to use this command (also you can see it in red warning inside the terminal):
+python manage.py migrate
+// after that we have to create a superuser:
+python manage.py createsuperuser
+(for example with Username admin and password admin)
+you can login with it and manage users and groups
+
+// for activation the authorization on a template(view method) we use the auth decorator for login_required on the method (see views.py in home)
+
+3- Database in Django (models)
+// Django ORM = Django Object Relational Mapping : for converting classes to tables and the classes attributes to coloumns
+// a- create the class in the models.py of the app (see notes app for example)
+// b- use command : python manage.py makemigrations : this will set the set of instructions we need in migrations folder of the app for converting them into a table
+// c- apply migrations: python manage.py migrate
+
+// note: after each change in the models.py class we have to apply the above steps for the database to take effect
+// Adding the table in admin panel:
+
+// a- go to the admin.py of the app and create a class with admin.ModelAdmin inheritation
+// b- register the model's class in models.py of the app to the new class to be displayed via admin (see admin.py of the notes app)
+
+// Quering data in database using Django shell (we can also use python files):
+// run : python manage.py shell
+
+// example:
+from notes.models import Notes
+mynote = Notes.objects.get(pk='1') # pk stands for primary key (id's are auto incremented starting from 1 and created by default), if we delete an object they'll continue adding up
+print(mynote.title)
+
+// we can query all of the notes by using .all() and then convert the QuerySet into a list and get their data
+all_notes = list(Notes.objects.all())
+all_notes[0].title
+
+// we can also use filters:
+Notes.objects.filter(title__startswith="second") # this will also return a Queryset
+Notes.objects.filter(title__icontains="note")
+// the opposite of filter is .exclude, which will return the objects, that doesn't have the property we give it
+Notes.objects.exclude(title__icontains="second")
+
+// we can also chain to make complex queries
+Notes.objects.filter(text__icontains="note").exclude(title__icontains="second")
+
+// see django models fields : https://docs.djangoproject.com/en/5.2/ref/models/fields/
+
+4- Bulding dynamic web pages
+
+// Django template language : see https://docs.djangoproject.com/en/5.2/ref/templates/language/
+
+// for adding url parameters see views.py note_detail and urls.py for it also see (URL dispatcher) :  https://docs.djangoproject.com/en/5.2/topics/http/urls/
+
+// Class Based Views:
+// instead of using functions and returning the response with the template's name and data and request we use classes with a kind of structure
+// other than the django documentation a good website intrduced for class based views in django is https://ccbv.co.uk/ (a very good resource)
+// in nutshell we use TemplateView for showing a template, ListView when also we want to use models and DetailView also when we have query parameters in the url
+// see home for TemplateView and notes for ListView and DetailView (views.py and urls.py files)
+
+// using templates with static files and styles and extending html files and using urls and etc. in part 5 (not so useful in modern web implementation with frontend frameworks see branch 5.)
+// using django forms and form validations in django part 6 (again not useful in modern websites with frontend frameworks) -> see part 6(branch 6.) in notes views.py with CreateView and urls.py
+// part 7 Django update and delete using Django forms (again not useful in modern websites with frontend frameworks see branch 7.)
+
+// Part 8 :
+// showing user specific data(notes in this project):
+// 1- creating a forign key in notes model from the user:
+    importing the User model created by default by django
+    using the User model to create the ForignKey : see models.py from notes
+    do: python manage.py makemigrations (and set the 1 as the default user (admin) in django)
+    then : python manage.py migrate
+// 2- adding the authentication to the NotesListView method of the notes/views.py
+ and also overriding the get_queryset method in /notes/views.py to just show the notes for the logedin user
+// 3- updating the CreateView to consider the logedin user as the author of the node to solve the on submit error using the form_valid method (see branch 8.3)
+//challenge: adding is_public attribute to the Notes model and updating the views and template(see 8.4 challenge) same like the add_like_view method previously
